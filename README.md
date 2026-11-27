@@ -15,7 +15,11 @@
 - PIN은 내 기록 추가/삭제·목표 수정을 보호합니다. 한 번 입력하면 그 기기에 기억됩니다.
 - 30초마다 자동 새로고침되어 다른 사람의 기록이 반영됩니다.
 
-## 실행
+## 배포 (추천: 구글 시트 + Apps Script, 무료)
+
+**👉 [apps-script/README.md](apps-script/README.md)** 를 따라 하면 약 10분 만에 공유 링크가 생깁니다. 기록은 구글 시트에 저장돼요.
+
+## 로컬/서버 실행 (Node.js)
 
 Node.js 18 이상만 있으면 됩니다(외부 패키지 없음).
 
@@ -33,7 +37,7 @@ npm start          # http://localhost:3000
 | `CHALLENGE_PER_WEEK` | `2` | 주당 목표 횟수 |
 | `DATA_FILE` | `data/db.json` | 데이터 저장 파일 |
 
-## 배포
+## Node 서버로 배포할 경우
 
 데이터는 `DATA_FILE`(JSON 파일)에 저장되므로 **디스크가 유지되는 곳**에 올려야 합니다.
 - Railway / Fly.io / Render(유료 Persistent Disk) 등: 볼륨을 붙이고 `DATA_FILE`을 볼륨 경로로 지정, 시작 명령 `npm start`

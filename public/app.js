@@ -37,7 +37,14 @@ function me() {
 }
 
 // ---------- API ----------
+// 구글 Apps Script로 배포된 경우 google.script.run, 아니면 Node 서버(/api)로 요청
 async function api(method, url, body) {
+  if (window.google && google.script && google.script.run) {
+    const res = await new Promise((resolve, reject) =>
+      google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).api(method, url, body || {}));
+    if (res.status >= 400) throw new Error(res.data.error || '오류가 발생했어요.');
+    return res.data;
+  }
   const res = await fetch('/api' + url, {
     method,
     headers: body ? { 'Content-Type': 'application/json' } : {},
@@ -377,7 +384,13 @@ document.addEventListener('click', async (e) => {
 
   try {
     if (t.dataset.del) {
-      if (!confirm('이 기록을 삭제할까요?')) return;
+      // 실수 방지: 한 번 더 눌러야 삭제 (confirm 창은 Apps Script에서 막힐 수 있음)
+      if (t.dataset.armed !== '1') {
+        t.dataset.armed = '1';
+        t.textContent = '정말 삭제?';
+        setTimeout(() => { if (t.isConnected) { t.dataset.armed = ''; t.textContent = '삭제'; } }, 3000);
+        return;
+      }
       await api('DELETE', '/logs/' + t.dataset.del, { pin: me().pin });
       toast('삭제했어요.');
       await refresh();
