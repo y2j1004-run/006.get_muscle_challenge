@@ -8,7 +8,7 @@ const css = fs.readFileSync(path.join(pub, 'style.css'), 'utf8');
 const js = fs.readFileSync(path.join(pub, 'app.js'), 'utf8');
 html = html
   .replace(/\s*<meta name="viewport"[^>]*>/, '') // doGet에서 설정
-  .replace(/\s*<link rel="icon"[^>]*>/, '')
+  .replace(/\s*<link rel="icon".*\/>/, '')
   .replace('<link rel="stylesheet" href="/style.css" />', () => `<style>\n${css}</style>`)
   .replace('<script src="/app.js"></script>', () => `<script>\n${js}</script>`);
 if (html.includes('href="/style.css"') || html.includes('src="/app.js"')) throw new Error('치환 실패');
