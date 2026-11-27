@@ -14,3 +14,9 @@ html = html
 if (html.includes('href="/style.css"') || html.includes('src="/app.js"')) throw new Error('치환 실패');
 fs.writeFileSync(path.join(__dirname, 'Index.html'), html);
 console.log('apps-script/Index.html 생성 완료 (' + html.length + ' bytes)');
+
+// 휴대폰에서도 붙여넣기 한 번으로 끝나도록 Code.gs + 화면을 합친 한 파일 버전
+const code = fs.readFileSync(path.join(__dirname, 'Code.gs'), 'utf8');
+const all = code + '\n// ===== 화면 (자동 생성: npm run build:gas) =====\nvar PAGE_HTML = ' + JSON.stringify(html) + ';\n';
+fs.writeFileSync(path.join(__dirname, 'AllInOne.gs'), all);
+console.log('apps-script/AllInOne.gs 생성 완료 (' + all.length + ' bytes)');

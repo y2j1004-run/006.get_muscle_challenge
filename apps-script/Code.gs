@@ -1,6 +1,9 @@
 /**
  * TCRC 불스스 & 코어 챌린지 - Google Apps Script 백엔드
- * 데이터는 이 스크립트가 연결된 구글 시트의 'participants', 'logs' 시트에 저장됩니다.
+ * 데이터는 구글 시트의 'participants', 'logs' 탭에 저장됩니다.
+ *  - 시트에서 연 스크립트(확장 프로그램 → Apps Script): 그 시트에 저장
+ *  - script.google.com 에서 만든 단독 스크립트: 첫 사용 때 내 드라이브에
+ *    'TCRC 득근 챌린지 기록' 시트를 자동으로 만들어 저장
  * 배포 방법은 저장소의 apps-script/README.md 를 참고하세요.
  */
 
@@ -20,15 +23,45 @@ var SHEETS = {
 var JSON_COLS = { goals: 1, days: 1, results: 1, cheers: 1 };
 
 function doGet() {
-  return HtmlService.createHtmlOutputFromFile('Index')
+  // AllInOne.gs(한 파일 버전)는 화면 HTML이 PAGE_HTML 변수에 들어 있음
+  var out = typeof PAGE_HTML !== 'undefined'
+    ? HtmlService.createHtmlOutput(PAGE_HTML)
+    : HtmlService.createHtmlOutputFromFile('Index');
+  return out
     .setTitle(CONFIG.title)
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
 // ===== 시트 저장소 =====
+var ss_cache_ = null;
+function ss_() {
+  if (ss_cache_) return ss_cache_;
+  var active = SpreadsheetApp.getActiveSpreadsheet();
+  if (active) return (ss_cache_ = active);
+  var props = PropertiesService.getScriptProperties();
+  var id = props.getProperty('SHEET_ID');
+  if (!id) {
+    var lock = LockService.getScriptLock();
+    lock.waitLock(20000);
+    try {
+      id = props.getProperty('SHEET_ID');
+      if (!id) {
+        id = SpreadsheetApp.create('TCRC 득근 챌린지 기록').getId();
+        props.setProperty('SHEET_ID', id);
+      }
+    } finally {
+      lock.releaseLock();
+    }
+  }
+  return (ss_cache_ = SpreadsheetApp.openById(id));
+}
+// 기록 시트 주소 확인용: 편집기에서 이 함수를 실행하면 로그에 주소가 나와요
+function showSheetUrl() {
+  Logger.log(ss_().getUrl());
+}
 function sheet_(name) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = ss_();
   var sh = ss.getSheetByName(name);
   if (!sh) {
     sh = ss.insertSheet(name);
